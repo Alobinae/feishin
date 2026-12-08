@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "0.16.2",
+          "buildVersion": "7",
+          "date": "2026-12-07",
+          "localizedDescription": "Connects to Hermes Music over Tailscale: Sour Player 0.3.0 for iPhone could only connect on the home Wi-Fi (\"Couldn't reach Hermes Music there\"), so update from it to this one.",
+          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.16.2/Sour-Player-0.16.2.ipa",
+          "size": 30211711,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.11.0",
           "buildVersion": "6",
           "date": "2026-11-09",
@@ -67,7 +76,12 @@
           "size": 28954233,
           "minOSVersion": "15.0"
         }
-      ]
+      ],
+      "version": "0.16.2",
+      "versionDate": "2026-12-07",
+      "versionDescription": "Connects to Hermes Music over Tailscale: Sour Player 0.3.0 for iPhone could only connect on the home Wi-Fi (\"Couldn't reach Hermes Music there\"), so update from it to this one.",
+      "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.16.2/Sour-Player-0.16.2.ipa",
+      "size": 30211711
     },
     {
       "name": "Sour Player TV",
@@ -121,7 +135,12 @@
           "size": 1509943,
           "minOSVersion": "16.0"
         }
-      ]
+      ],
+      "version": "0.1.3",
+      "versionDate": "2026-10-20",
+      "versionDescription": "The TV picture keeps changing songs (it froze on the first one). Needs Hermes Music 3.8.5.",
+      "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/tv-ios-v0.1.3/Sour-Player-TV-0.1.3.ipa",
+      "size": 1511121
     }
   ],
   "news": []
