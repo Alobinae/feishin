@@ -86,7 +86,15 @@
 }
 
 /* ---------- dialogs: sheets that slide up from the bottom ---------- */
+
+/* (0.16.2) above Now Playing: the phone Stage is at 250 and Mantine's dialogs at 201, so a sheet asked for from
+   Now Playing (a song's versions, add to playlist, lyric search) opened behind it and the tap looked dead */
+.sour-phone .mantine-Modal-overlay {
+    z-index: 260 !important;
+}
+
 .sour-phone .mantine-Modal-inner {
+    z-index: 260 !important;
     align-items: flex-end !important;
     padding: 0 !important;
 }

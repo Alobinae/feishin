@@ -126,7 +126,7 @@ const stillWanted = (tag: string, songId: string) => {
 };
 
 // takes a reason away from the saved songs (all of them, or one); a song with no reason left is deleted
-const dropReason = async (tag: string, onlyId?: string) => {
+const dropReasonNow = async (tag: string, onlyId?: string) => {
     const { offline } = usePhoneStore.getState();
     const keep: typeof offline = {};
     for (const [id, item] of Object.entries(offline)) {
@@ -137,6 +137,15 @@ const dropReason = async (tag: string, onlyId?: string) => {
         else await removeCopy(id);
     }
     usePhoneStore.setState({ offline: keep });
+};
+// (0.16.2) One at a time: each run reads the list of saved songs, waits for the copies to go and writes the whole
+// list back - two at once (two "keep offline" playlists deleted together) left songs listed as saved that had
+// no copy any more
+let dropping: Promise<unknown> = Promise.resolve();
+const dropReason = (tag: string, onlyId?: string) => {
+    const run = dropping.then(() => dropReasonNow(tag, onlyId));
+    dropping = run.catch(() => undefined);
+    return run;
 };
 
 // downloads whatever is wanted and missing (one at a time, respecting Wi-Fi only and the size limit), and

@@ -1,6 +1,7 @@
 import { closeModal, openModal } from '@mantine/modals';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ClipboardEvent, useState } from 'react';
+import { type ClipboardEvent, type DragEvent, useState } from 'react';
+import { create } from 'zustand';
 
 import styles from './request-button.module.css';
 
@@ -15,6 +16,17 @@ import {
     requestCommand,
     runHermesCommand,
 } from '/@/renderer/features/hermes-request/utils/hermes-commands';
+import {
+    addToList,
+    cutNotice,
+    HOW_TO_PASTE,
+    LIST_MAX,
+    nextBatch,
+    nothingNew,
+    requestList,
+    shortNote,
+    spotifyTrackIds,
+} from '/@/renderer/features/hermes-request/utils/spotify-list';
 import { openVideoWall } from '/@/renderer/features/hermes-video/components/music-video-button';
 import { useHermesUrl } from '/@/renderer/features/hermes-video/store/hermes-video.store';
 import { requestApi, type RequestGuess } from '/@/renderer/features/sour/api/sour-api';
@@ -42,13 +54,19 @@ interface HermesRequest {
     artist?: string;
     ask?: RequestGuess;
     by?: string;
+    // (Hermes Music 3.17.2) a playlist Spotify only showed the first 100 songs of: `listed` of `total`
+    cut?: boolean;
     id: string;
+    listed?: number;
     note?: string;
     pos?: number;
     profile?: string;
+    // albums, artists, playlists and lists: how far along their songs are
+    progress?: { done: number; failed: number; pending: number; skipped: number; total: number };
     query: string;
     status: string;
     title?: string;
+    total?: number;
     type: string;
     voters?: string[];
     votes?: number;
@@ -81,10 +99,16 @@ type RequestType = 'album' | 'artist' | 'karaoke' | 'song' | 'version';
 
 const statusText = (r: HermesRequest) => {
     if (r.status === 'pending') return r.pos ? `Queued #${r.pos}` : 'Queued';
-    if (r.status === 'working') return 'Downloading';
-    if (r.status === 'done') return 'Added';
+    if (r.status === 'working') {
+        // (0.16.2) a list of many songs says how far it is
+        const p = r.progress;
+        return p && p.total > 1 ? `Downloading ${p.done + p.failed}/${p.total}` : 'Downloading';
+    }
+    // (0.16.2) a request that brought nothing no longer reads "Added"
+    if (r.status === 'done') return nothingNew(r) ? 'Nothing new' : 'Added';
     if (r.status === 'failed') return 'Failed';
     if (r.status === 'ask') return 'Is this it?';
+    if (r.status === 'approval') return 'Waiting for an admin';
     return r.status;
 };
 
@@ -239,6 +263,15 @@ export const openVideoLink = (url: string, song = '') => {
     });
 };
 
+// (0.16.2) the pasted list is kept outside the window: another dialog taking its place ("Video wall", "Is this
+// the song?") used to throw away what could be several rounds of copy and paste. Kept here and not in the
+// window, what was sent also leaves the list when Hermes Music answers after the window is gone.
+const usePastedList = create<{ ids: string[]; note: string; sending: boolean }>(() => ({
+    ids: [],
+    note: '',
+    sending: false,
+}));
+
 // Ask Hermes Music for a song, album or artist without leaving Sour Player; it downloads it into
 // the music folder and it shows up in the library after the next scan.
 const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
@@ -255,6 +288,10 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
     const [log, setLog] = useState<{ kind: string; text: string }[]>([]);
     const [query, setQuery] = useState('');
     const [busy, setBusy] = useState(false);
+    // (0.16.2) Spotify songs pasted so far (a playlist longer than 100 songs comes in as its songs' links)
+    const pasted = usePastedList((s) => s.ids);
+    const pasteNote = usePastedList((s) => s.note);
+    const sending = usePastedList((s) => s.sending);
     // admins and the people they allow: requests can go to the Discord bot instead of the library
     const botAllowed = useBotAccess();
     const [dest, setDest] = useState<'bot' | 'library'>('library');
@@ -284,6 +321,80 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
         );
     }
 
+    // (0.16.2) Spotify song links, pasted, dropped or typed: they go into the list instead of the box. A first
+    // paste needs two songs or more; while a list is open one more song joins it too. True when taken.
+    const takeSongs = (text: string) => {
+        if (type === 'karaoke' || type === 'version') return false;
+        const found = spotifyTrackIds(text);
+        const list = usePastedList.getState().ids;
+        if (found.length < (list.length ? 1 : 2)) return false;
+        const next = addToList(list, found);
+        usePastedList.setState({ ids: next.list, note: next.message });
+        return true;
+    };
+
+    // an ordinary request: a song, an album, an artist or karaoke, by its name or its link
+    const ask = async (askQuery: string, askType: RequestType) => {
+        const res = await fetch(`${url}/api/requests`, {
+            body: JSON.stringify({
+                by: userName.trim() || undefined,
+                profile: me?.id,
+                query: askQuery,
+                type: askType,
+            }),
+            headers: { 'content-type': 'application/json' },
+            method: 'POST',
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || `Hermes Music returned ${res.status}`);
+        return json as { imported?: number };
+    };
+
+    // one request takes 2,000 songs: a longer list goes out in parts, and what is left stays in the list
+    const sendList = async () => {
+        const list = usePastedList.getState();
+        if (!list.ids.length || list.sending || busy) return;
+        const batch = nextBatch(list.ids);
+        const n = batch.length.toLocaleString('en-US');
+        setBusy(true);
+        usePastedList.setState({ sending: true });
+        try {
+            if (batch.length === 1) {
+                // one song by itself (it was pasted while the list before it went out) is an ordinary request:
+                // a list needs two
+                await ask(`https://open.spotify.com/track/${batch[0]}`, 'song');
+                toast.success({ message: 'Requested 1 song' });
+            } else {
+                const r = await requestList(url, batch, userName.trim() || undefined, me?.id);
+                toast.success({
+                    message:
+                        r.status === 'approval'
+                            ? `Asked for ${n} songs: an admin has to say yes first`
+                            : `Requested ${n} songs: they download one after another${batch.length >= 300 ? ', which takes a few hours for a list this long' : ''}`,
+                });
+            }
+            // only what went out leaves the list (songs pasted while this was under way stay) - read from the
+            // list as it is now, which also holds when the window was closed meanwhile
+            const sent = new Set(batch);
+            const left = usePastedList.getState().ids.filter((id) => !sent.has(id));
+            usePastedList.setState({
+                ids: left,
+                note:
+                    left.length > 1
+                        ? 'The rest of the list: request these next.'
+                        : left.length
+                          ? 'One more song: request it next.'
+                          : '',
+            });
+            queryClient.invalidateQueries({ queryKey: ['hermes-requests', url] });
+        } catch (error) {
+            toast.error({ message: (error as Error).message });
+        } finally {
+            setBusy(false);
+            usePastedList.setState({ sending: false });
+        }
+    };
+
     const send = async () => {
         const secret = SECRETS[query.trim().toLowerCase()];
         if (secret) {
@@ -292,6 +403,10 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
             return;
         }
         if (query.trim().length < 2) return;
+        if (takeSongs(query)) {
+            setQuery('');
+            return;
+        }
         // Hermes Music's commands (/help lists them); /album, /artist and /karaoke are requests
         let sendQuery = query.trim();
         let sendType: RequestType = type;
@@ -345,18 +460,7 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
         }
         setBusy(true);
         try {
-            const res = await fetch(`${url}/api/requests`, {
-                body: JSON.stringify({
-                    by: userName.trim() || undefined,
-                    profile: me?.id,
-                    query: sendQuery,
-                    type: sendType,
-                }),
-                headers: { 'content-type': 'application/json' },
-                method: 'POST',
-            });
-            const json = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(json.error || `Hermes Music returned ${res.status}`);
+            const json = await ask(sendQuery, sendType);
             toast.success({
                 message: json.imported
                     ? `Requested ${json.imported} playlists from that profile`
@@ -380,10 +484,23 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
             .catch((error: Error) => toast.error({ message: error.message }));
     };
 
+    // songs dragged over from Spotify arrive as the same links
+    const onDrop = (e: DragEvent) => {
+        if (takeSongs(e.dataTransfer.getData('text/plain'))) e.preventDefault();
+    };
+    // (anywhere in the window: without this only the text boxes take a drop, and those take it by themselves)
+    const onDragOver = (e: DragEvent) => {
+        if ((e.target as HTMLElement).closest?.('input, textarea')) return;
+        if (e.dataTransfer.types.includes('text/plain')) e.preventDefault();
+    };
+
     // paste a screenshot of a playlist: Hermes Music reads the songs and queues them all
     const onPaste = (e: ClipboardEvent) => {
         const file = [...e.clipboardData.files].find((f) => f.type.startsWith('image/'));
-        if (!file) return;
+        if (!file) {
+            if (takeSongs(e.clipboardData.getData('text/plain'))) e.preventDefault();
+            return;
+        }
         e.preventDefault();
         const reader = new FileReader();
         reader.onload = () => {
@@ -424,7 +541,12 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
                   : 'Artist name, e.g. the killers';
 
     return (
-        <Stack gap="md" onPaste={forBot ? undefined : onPaste}>
+        <Stack
+            gap="md"
+            onDragOver={forBot ? undefined : onDragOver}
+            onDrop={forBot ? undefined : onDrop}
+            onPaste={forBot ? undefined : onPaste}
+        >
             {botAllowed && (
                 <SegmentedControl
                     data={[
@@ -485,12 +607,50 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
                             Request
                         </Button>
                     </Group>
+                    {pasted.length > 0 && type !== 'karaoke' && type !== 'version' && (
+                        <div className={styles.pasted}>
+                            <div className={styles.text}>
+                                <Text fw={700} size="sm">
+                                    {`${pasted.length.toLocaleString('en-US')} ${pasted.length === 1 ? 'song' : 'songs'} from Spotify`}
+                                </Text>
+                                <Text isMuted size="xs">
+                                    {pasteNote}
+                                </Text>
+                            </div>
+                            <div className={styles.pastedActions}>
+                                <Button
+                                    disabled={busy || sending}
+                                    onClick={() => usePastedList.setState({ ids: [], note: '' })}
+                                    size="xs"
+                                    variant="subtle"
+                                >
+                                    Clear
+                                </Button>
+                                <Button
+                                    disabled={busy || sending}
+                                    loading={busy || sending}
+                                    onClick={sendList}
+                                    size="xs"
+                                    variant="filled"
+                                >
+                                    {pasted.length > LIST_MAX
+                                        ? `Request the first ${nextBatch(pasted).length.toLocaleString('en-US')}`
+                                        : pasted.length === 1
+                                          ? 'Request 1 song'
+                                          : `Request all ${pasted.length.toLocaleString('en-US')}`}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                     <Text isMuted size="xs">
                         You can also paste a Spotify, YouTube or YouTube Music link (song, album or
                         playlist), a Spotify profile or YouTube channel link (all its public
                         playlists), or a screenshot of a playlist{isIphone() ? '' : ' (Ctrl+V)'}.
                         Hermes Music&#39;s commands work here too: type /help. Downloaded songs show
                         up after Navidrome&#39;s next scan.
+                    </Text>
+                    <Text isMuted size="xs">
+                        {`A Spotify playlist with more than 100 songs: Spotify shows apps only its first 100, so ${HOW_TO_PASTE}.`}
                     </Text>
                     {log.length > 0 && (
                         <div className={styles.log}>
@@ -525,14 +685,21 @@ const RequestPanel = ({ versionOf }: { versionOf?: Song }) => {
                                             {r.title || r.query}
                                         </Text>
                                         <Text isMuted size="xs" truncate>
-                                            {[r.artist, r.by && `asked by ${r.by}`, r.note]
+                                            {[r.artist, r.by && `asked by ${r.by}`, shortNote(r)]
                                                 .filter(Boolean)
                                                 .join(' - ')}
                                         </Text>
                                     </div>
-                                    <span className={styles[r.status] || styles.status}>
+                                    <span
+                                        className={
+                                            (!nothingNew(r) && styles[r.status]) || styles.status
+                                        }
+                                    >
                                         {statusText(r)}
                                     </span>
+                                    {cutNotice(r) && (
+                                        <div className={styles.notice}>{cutNotice(r)}</div>
+                                    )}
                                     {r.status === 'pending' && me && (
                                         <button
                                             className={

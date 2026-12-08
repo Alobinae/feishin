@@ -53,6 +53,11 @@ export const ContextMenuController = createCallable<ContextMenuControllerProps, 
                 triggerRef.current?.dispatchEvent(
                     new MouseEvent('contextmenu', {
                         bubbles: true,
+                        // (Sour 0.16.2) the menu's trigger calls preventDefault() on this; only a cancelable
+                        // event keeps that, and that is how listeners on the document (Sour's "right-click a
+                        // song anywhere") know the menu was taken. Without it one menu could open another
+                        // without end.
+                        cancelable: true,
                         clientX: event.clientX,
                         clientY: event.clientY,
                     }),
@@ -65,7 +70,12 @@ export const ContextMenuController = createCallable<ContextMenuControllerProps, 
         }, [call, cmd, event, event.clientX, event.clientY, libraryId, queryClient]);
 
         return (
-            <ContextMenu>
+            // (Sour 0.16.2) a closed menu is taken off the page (they all used to stay mounted)
+            <ContextMenu
+                onOpenChange={(open) => {
+                    if (!open) call.end();
+                }}
+            >
                 <ContextMenu.Target>
                     <div
                         ref={triggerRef}
@@ -92,6 +102,8 @@ export const ContextMenuController = createCallable<ContextMenuControllerProps, 
             </ContextMenu>
         );
     },
+    // (a moment for the picked item to finish and the menu to fade)
+    400,
 );
 
 export type ContextMenuCommand =

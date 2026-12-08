@@ -22,3 +22,21 @@ export const albumMenuById = (id: string) => (e: MouseEvent) => {
         })
         .catch(() => {});
 };
+
+// (0.16.2) the same for a playlist (a pinned one had no menu at all)
+export const playlistMenuById = (id: string) => (e: MouseEvent) => {
+    e.preventDefault();
+    const serverId = useAuthStore.getState().currentServer?.id;
+    if (!serverId) return;
+    const { clientX, clientY } = e;
+    api.controller
+        .getPlaylistDetail({ apiClientProps: { serverId }, query: { id } })
+        .then((playlist) => {
+            if (!playlist) return;
+            ContextMenuController.call({
+                cmd: { items: [playlist], type: LibraryItem.PLAYLIST },
+                event: { clientX, clientY, preventDefault: () => {} } as unknown as MouseEvent,
+            });
+        })
+        .catch(() => {});
+};

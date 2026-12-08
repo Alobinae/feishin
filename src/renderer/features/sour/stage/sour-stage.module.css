@@ -296,6 +296,14 @@
     background: rgb(0 0 0 / 42%);
 }
 
+/* (0.16.2) phones: a tab a finger can hit (it was 20 px tall) */
+.phone .titles .stage-pill {
+    min-height: 34px;
+    padding: 6px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
 .title {
     overflow: hidden;
     text-overflow: ellipsis;

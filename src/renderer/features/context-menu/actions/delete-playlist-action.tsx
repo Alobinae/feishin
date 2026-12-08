@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { useDeletePlaylist } from '/@/renderer/features/playlists/mutations/delete-playlist-mutation';
+import { forgetPlaylists } from '/@/renderer/features/sour/components/forget-playlists';
 import { AppRoute } from '/@/renderer/router/routes';
 import { useCurrentServerId } from '/@/renderer/store';
 import { ContextMenu } from '/@/shared/components/context-menu/context-menu';
@@ -36,6 +37,11 @@ export const DeletePlaylistAction = ({ disabled, items }: DeletePlaylistActionPr
                 ),
             );
 
+            // (Sour 0.16.2) its pin and its "keep offline" mark go with it
+            forgetPlaylists(
+                items.map((playlist) => playlist.id),
+                serverId,
+            );
             navigate(AppRoute.PLAYLISTS, { replace: true });
             toast.success({
                 message: t('action.deletePlaylist'),
@@ -68,6 +74,8 @@ export const DeletePlaylistAction = ({ disabled, items }: DeletePlaylistActionPr
     return (
         <ContextMenu.Item disabled={disabled} leftIcon="remove" onSelect={openDeletePlaylistModal}>
             {t('action.deletePlaylist')}
+            {/* (Sour 0.16.2) greyed out says why: someone else's public playlist */}
+            {disabled ? ' (only its owner or an admin can)' : ''}
         </ContextMenu.Item>
     );
 };

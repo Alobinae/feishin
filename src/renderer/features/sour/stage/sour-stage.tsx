@@ -30,6 +30,7 @@ import { openProfile } from '/@/renderer/features/sour/components/people';
 import { favoritesThemeId } from '/@/renderer/features/sour/components/playlist-theme';
 import { hue, ProfileAvatar } from '/@/renderer/features/sour/components/profile-bits';
 import { isNativeApp } from '/@/renderer/features/sour/mobile/android';
+import { deafTo, onTop } from '/@/renderer/features/sour/mobile/on-top';
 import { usePhoneStore } from '/@/renderer/features/sour/mobile/phone-store';
 import { PhoneVolume } from '/@/renderer/features/sour/mobile/phone-tabs';
 import {
@@ -408,11 +409,32 @@ const StageView = () => {
     }, []);
 
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') toggleStage(false);
+        // (0.16.2) Escape belongs to whatever is on top: a sheet or menu opened from here closes first (on
+        // phones Back sends one Escape, and it closed the sheet and Now Playing together). What is on top, and
+        // whether it hears this key, is judged as the key arrives: by the time it has gone round, that thing
+        // may already be gone (a select's list has closed, and its box no longer says that it owned one). A
+        // pop-over that can't hear this key doesn't count - Now Playing closes, as it always did
+        const taken = (e: KeyboardEvent) => {
+            const top = onTop();
+            return !!top && !deafTo(top, e.target as Element | null);
         };
+        let held: boolean | null = null;
+        const before = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') held = taken(e);
+        };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== 'Escape') return;
+            const theirs = held ?? taken(e);
+            held = null;
+            if (theirs) return;
+            toggleStage(false);
+        };
+        window.addEventListener('keydown', before, true);
         window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
+        return () => {
+            window.removeEventListener('keydown', before, true);
+            window.removeEventListener('keydown', onKey);
+        };
     }, []);
 
     const duration = (song?.duration || 0) / 1000;
@@ -620,6 +642,7 @@ const StageView = () => {
                         />
                     </div>
                     <div className={styles.titles}>
+                        <VersionPill className={styles['stage-pill']} />
                         <div className={styles.title}>{song.name}</div>
                         <div className={styles.artist}>{song.artistName}</div>
                     </div>

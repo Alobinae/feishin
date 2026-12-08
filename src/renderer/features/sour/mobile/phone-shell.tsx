@@ -6,6 +6,7 @@ import styles from './phone-shell.module.css';
 import { useGroupPlayStore } from '/@/renderer/features/group-play/store/group-play.store';
 import { isIphone } from '/@/renderer/features/sour/mobile/ios-look';
 import { isTabRoot, PHONE_TABS } from '/@/renderer/features/sour/mobile/mobile-nav';
+import { deafTo, onTop } from '/@/renderer/features/sour/mobile/on-top';
 import { useDriving } from '/@/renderer/features/sour/mobile/phone-features';
 import { toggleStage, useStage } from '/@/renderer/features/sour/stage/sour-stage';
 import { Icon } from '/@/shared/components/icon/icon';
@@ -13,18 +14,18 @@ import { Icon } from '/@/shared/components/icon/icon';
 // The phone shell's helpers: the .sour-phone class (sour-phone.css), the back bar on inner pages,
 // long-press menus and swipe-back on iPhone, and what Android's Back button closes first.
 
-const somethingOpen = () =>
-    document.querySelector(
-        '.mantine-Modal-root, .mantine-Drawer-root, [class*="context-menu-module-content"], .mantine-Popover-dropdown, .mantine-Menu-dropdown',
-    );
-
 // Back (Android's button, or swiping in from the left edge on iPhone): closes the thing on top first
 // (a menu, a sheet, the Now Playing screen, driving mode, the Group Play panel). True when it did.
 export const phoneBack = (): boolean => {
-    if (somethingOpen()) {
+    // (0.16.2: only what is really open. It used to look for a dialog's root, which stays in the page once any
+    // dialog has been opened - from then on Back never closed Now Playing or went back a page)
+    const top = onTop();
+    if (top) {
         // one Escape, from an element (it bubbles up to whoever listens; Mantine reads the target's
-        // attributes, so it can't come from window itself)
-        const target = (document.activeElement as HTMLElement | null) ?? document.body;
+        // attributes, so it can't come from window itself). A pop-over that wouldn't hear it from where the
+        // focus is (the sleep timer over Now Playing) gets it directly - Back did nothing there
+        const focused = document.activeElement as HTMLElement | null;
+        const target = deafTo(top, focused) ? top : (focused ?? document.body);
         target.dispatchEvent(
             new KeyboardEvent('keydown', {
                 bubbles: true,

@@ -65,8 +65,23 @@
 }
 
 .title {
+    min-width: 0;
     font-size: 14px;
     font-weight: 700;
+}
+
+/* (0.16.2) the version tab in front of the song's name */
+.title-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.version-tab {
+    max-width: 104px;
+    min-height: 24px;
+    padding: 2px 9px;
 }
 
 .artist {

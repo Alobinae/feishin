@@ -272,6 +272,16 @@ export const startWithVersion = (songId: string, version: string) => {
 };
 export const setPick = (uniqueId: string, version: string) => picks.set(uniqueId, version);
 
+// (0.16.2) versions this device gave up on for a queue item (a file it can't read): Group Play and listening
+// along don't put them back - the phone would reload into the same failure for the rest of the song
+const gaveUp = new Set<string>();
+export const markUnplayable = (uniqueId: string, version: string) => {
+    if (gaveUp.size > 500) gaveUp.clear();
+    gaveUp.add(`${uniqueId}|${version}`);
+};
+export const isUnplayable = (uniqueId: string | undefined, version: string) =>
+    gaveUp.has(`${uniqueId}|${version}`);
+
 export const pickFor = (song: QueueSong): string => {
     const entry = versionsOf(song);
     const uid = song._uniqueId;
@@ -330,9 +340,19 @@ export const useMainMute = create<{ on: boolean }>(() => ({ on: false }));
 // once more, and where to carry on from
 export const useVersionReloads = create<{ n: Record<string, number> }>(() => ({ n: {} }));
 let reloadSeek: null | { at: number; seconds: number; uid: string } = null;
-export const reloadWith = (uniqueId: string, version: string, seconds: number) => {
+// (0.16.2) where the song was, on the original's clock, when the reload was asked for - kept until the new
+// address can play. A version that never loads (a file this phone can't read) or a second switch before the
+// first has loaded goes back there; without it both started the song from the top
+let origin: null | { seconds: number; uid: string } = null;
+export const reloadWith = (
+    uniqueId: string,
+    version: string,
+    seconds: number,
+    back: null | number = null,
+) => {
     picks.set(uniqueId, version);
     reloadSeek = { at: Date.now(), seconds, uid: uniqueId };
+    origin = back !== null && back > 0.5 ? { seconds: back, uid: uniqueId } : null;
     useVersionReloads.setState((s) => ({ n: { ...s.n, [uniqueId]: (s.n[uniqueId] || 0) + 1 } }));
 };
 // the player asks where to start once the new address has loaded
@@ -343,6 +363,20 @@ export const takeReloadSeek = (uniqueId?: string) => {
     reloadSeek = null;
     return seconds;
 };
+export const reloadOrigin = (uniqueId?: string) =>
+    origin && origin.uid === uniqueId ? origin.seconds : null;
+// the new address can play (or the listener moved the song themselves): the way back is no longer needed
+export const reloadArrived = () => {
+    origin = null;
+};
+// (0.16.2) the moment a reloading player is heading for (on the new version's clock), until it gets there. Its
+// own clock reads 0:00 while the new address loads
+let heading: null | { seconds: number; uid: string } = null;
+export const setReloadHeading = (uniqueId: string | undefined, seconds: null | number) => {
+    heading = uniqueId && seconds !== null && seconds > 0.5 ? { seconds, uid: uniqueId } : null;
+};
+export const reloadHeading = (uniqueId?: string) =>
+    heading && heading.uid === uniqueId ? heading.seconds : null;
 
 // ---- Hermes Music ----
 const post = async <T = any>(path: string, body: Record<string, unknown>): Promise<T> => {

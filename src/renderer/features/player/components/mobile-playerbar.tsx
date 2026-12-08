@@ -15,6 +15,7 @@ import {
 } from '/@/renderer/features/radio/hooks/use-radio-player';
 import { ListenAlong } from '/@/renderer/features/sour/components/social';
 import { toggleStage } from '/@/renderer/features/sour/stage/sour-stage';
+import { VersionPill } from '/@/renderer/features/sour/versions/version-picker';
 import { usePlayerSong, usePlayerStatus } from '/@/renderer/store';
 import { usePlayerTimestamp } from '/@/renderer/store/timestamp.store';
 import { Icon } from '/@/shared/components/icon/icon';
@@ -129,8 +130,15 @@ export const MobilePlayerbar = () => {
                             />
                         ) : (
                             <>
-                                <div className={clsx(styles.title, PlaybackSelectors.songTitle)}>
-                                    {currentSong?.name || '-'}
+                                {/* (0.16.2) the song's version, when it has others: phones had no tab outside
+                                    Now Playing. Next to the title, not inside it (the title's text is read) */}
+                                <div className={styles.titleRow}>
+                                    <VersionPill className={styles.versionTab} />
+                                    <div
+                                        className={clsx(styles.title, PlaybackSelectors.songTitle)}
+                                    >
+                                        {currentSong?.name || '-'}
+                                    </div>
                                 </div>
                                 <div className={clsx(styles.artist, PlaybackSelectors.songArtist)}>
                                     {artists || '-'}

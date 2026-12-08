@@ -116,3 +116,38 @@
 .log-error {
     color: #f87171;
 }
+
+/* (0.16.2) the Spotify songs pasted so far, waiting to be requested in one go */
+.pasted {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px;
+    background: var(--theme-colors-surface, rgb(255 255 255 / 5%));
+    border: 1px solid alpha(var(--theme-colors-primary), 0.5);
+    border-radius: 10px;
+}
+
+.pasted .text {
+    flex: 1 1 200px;
+}
+
+.pasted-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+}
+
+/* under a playlist Spotify only showed the first 100 songs of: said in full, never cut off */
+.notice {
+    flex-basis: 100%;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--theme-colors-foreground);
+    background: rgb(250 204 21 / 12%);
+    border-left: 3px solid rgb(250 204 21 / 70%);
+    border-radius: 6px;
+}

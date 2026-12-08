@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 
 import { api } from '/@/renderer/api';
+import { useGroupPlayStore } from '/@/renderer/features/group-play/store/group-play.store';
 import { useHermesUrl } from '/@/renderer/features/hermes-video/store/hermes-video.store';
 import { isIphoneBrowser } from '/@/renderer/features/player/audio-player/ios-web-player';
 import { playerElement } from '/@/renderer/features/player/audio-player/player-elements';
@@ -15,9 +16,12 @@ import { useSourStore } from '/@/renderer/features/sour/store/sour.store';
 import {
     countPlay,
     inStep,
+    isUnplayable,
     loadedVersion,
     loadVersions,
     ORIGINAL,
+    reloadHeading,
+    reloadOrigin,
     reloadWith,
     setPick,
     useLoaded,
@@ -389,6 +393,23 @@ export const switchVersion = (version: string, quiet = false) => {
     const song = currentSong();
     const entry = versionsOf(song);
     if (!song || !entry) return;
+    // (0.16.2) a Group Play member hears the host's version and listening along follows the friend's: a switch
+    // of your own was put back a second or two later without a word. ("Just watch" members play their own
+    // queue: nothing follows the host there)
+    if (!quiet) {
+        const group = useGroupPlayStore.getState();
+        if (group.code && group.role === 'member' && !group.spectate) {
+            toast.info({ message: 'In Group Play the host picks the version' });
+            return;
+        }
+        if (useSourStore.getState().listenAlong) {
+            toast.info({
+                message:
+                    "Listening along follows your friend's version: stop listening along to pick your own",
+            });
+            return;
+        }
+    }
     const uid = song._uniqueId;
     const m = mode();
     const main = loadedVersion(uid);
@@ -418,12 +439,24 @@ export const switchVersion = (version: string, quiet = false) => {
         useDeck.setState({ hear: null, hold: version, split: null, uid });
         return;
     }
-    // iPhones (and no sound graph): the player reloads with it, at the same moment when they line up
-    const at = together
-        ? Math.max(0, mainTime(m) - versionOffset(entry, main) + versionOffset(entry, version))
-        : 0;
+    // iPhones (and no sound graph): the player reloads with it, at the same moment when they line up.
+    // (0.16.2) A player still loading the last switch reads 0:00: where the song was before that switch (or
+    // the moment it is heading for) counts then - a second tap before the first had loaded started the song
+    // from the top
+    const el = playerElement(mainSlot(m));
+    const loading = !!el && el.readyState === 0;
+    // where the song is on the original's clock (null: what plays doesn't line up, so there is no telling)
+    const orig =
+        (loading ? reloadOrigin(uid) : null) ??
+        (inStep(entry, main)
+            ? ((loading ? reloadHeading(uid) : null) ?? mainTime(m)) - versionOffset(entry, main)
+            : null);
+    const at =
+        orig !== null && inStep(entry, version)
+            ? Math.max(0, orig + versionOffset(entry, version))
+            : 0;
     useDeck.setState({ hear: null, hold: null, split: null, uid });
-    reloadWith(uid, version, at);
+    reloadWith(uid, version, at, orig);
 };
 
 // two versions at once, one in each ear (null: back to one)
@@ -459,8 +492,10 @@ export const followVersion = (version: string) => {
     const song = currentSong();
     const entry = versionsOf(song);
     if (!song || !entry) return;
-    const known = version === ORIGINAL || entry.versions.some((v) => v.id === version);
-    if (known && heardVersion() !== version) switchVersion(version, true);
+    // (0.16.2) a version this device gave up on (a file it can't read) isn't put back: the original stays
+    const want = isUnplayable(song._uniqueId, version) ? ORIGINAL : version;
+    const known = want === ORIGINAL || entry.versions.some((v) => v.id === want);
+    if (known && heardVersion() !== want) switchVersion(want, true);
 };
 
 // dev builds only: a look inside for local tests

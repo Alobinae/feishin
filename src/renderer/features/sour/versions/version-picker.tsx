@@ -370,8 +370,29 @@ const PickerBody = ({
     mode: 'start' | 'switch';
     onPicked?: (v: string) => void;
     song: QueueSong | Song;
+}) => {
+    // (0.16.2) "switch" is about the song that plays: when it changes while the sheet is open, the sheet shows
+    // the new song's versions (it used to keep the old song's, where a tap did nothing)
+    const playing = usePlayerSong();
+    const shown = mode === 'switch' && playing ? playing : song;
+    return <PickerSheet mode={mode} onPicked={onPicked} song={shown} />;
+};
+
+const PickerSheet = ({
+    mode,
+    onPicked,
+    song,
+}: {
+    mode: 'start' | 'switch';
+    onPicked?: (v: string) => void;
+    song: QueueSong | Song;
 }) => (
     <Stack gap="sm">
+        {mode === 'switch' && (
+            <Text fw={700} size="sm" truncate>
+                {song.name}
+            </Text>
+        )}
         <VersionList mode={mode} onPicked={onPicked} song={song} />
         <Group gap="xs" justify="space-between">
             <Text isMuted size="xs">
@@ -400,7 +421,10 @@ export const openVersionPicker = (
     mode: 'start' | 'switch',
     onPicked?: (version: string) => void,
     onClose?: () => void,
-) =>
+) => {
+    // (0.16.2) asking again replaces a sheet that is already open: a second request with the same id was
+    // silently dropped, and the sheet left open could belong to a song that is no longer playing
+    closeModal(VERSION_PICKER);
     openModal({
         children: (
             <PickerBody
@@ -417,8 +441,9 @@ export const openVersionPicker = (
         modalId: VERSION_PICKER,
         onClose,
         size: 'md',
-        title: mode === 'start' ? `Which version of ${song.name}?` : `${song.name}: versions`,
+        title: mode === 'start' ? `Which version of ${song.name}?` : 'Versions',
     });
+};
 
 // starting a song with versions asks which one first (cancelling plays nothing)
 export const askVersionThen = (song: Song | undefined, go: () => void, cancel?: () => void) => {
