@@ -57,5 +57,16 @@ app['versions'].insert(0, {
     'size': os.path.getsize(ipa),
     'minOSVersion': '15.0',
 })
+# Older SideStore / AltStore read only these app-level fields (the newest version); newer ones read the list above
+for each in source['apps']:
+    if each.get('versions'):
+        top = each['versions'][0]
+        each.update({
+            'version': top['version'],
+            'versionDate': top['date'],
+            'versionDescription': top['localizedDescription'],
+            'downloadURL': top['downloadURL'],
+            'size': top['size'],
+        })
 json.dump(source, open(out, 'w', encoding='utf-8', newline='\n'), indent=2, ensure_ascii=False)
 print('wrote', out)
