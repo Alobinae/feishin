@@ -1,6 +1,6 @@
 {
     "name": "sour-player",
-    "version": "0.16.2",
+    "version": "0.16.3",
     "description": "Sour Player: a music player for Hermes Music, built on Feishin.",
     "keywords": [
         "subsonic",

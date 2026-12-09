@@ -36,7 +36,8 @@ interface Release extends RingRelease {
     prerelease?: boolean;
 }
 
-const REPO = 'Urmomnumber1/feishin';
+// the GitHub account was renamed (Urmomnumber1 -> Alobinae); use the new name, not the redirect
+const REPO = 'Alobinae/feishin';
 const RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
 const CHANNEL = CITRUS_BUILD ? 'citrus' : 'latest';
 const FAILURES = 'sour_update_failures';

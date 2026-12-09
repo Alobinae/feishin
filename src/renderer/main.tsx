@@ -8,6 +8,7 @@ import isElectron from 'is-electron';
 import { createRoot } from 'react-dom/client';
 
 import { App } from '/@/renderer/app';
+import '/@/renderer/features/sour/updates/handoff'; // 0.16.3: copy for the 0.17 desktop app
 import { queryClient } from '/@/renderer/lib/react-query';
 
 function createIDBPersister(idbValidKey: IDBValidKey = 'reactQuery') {
