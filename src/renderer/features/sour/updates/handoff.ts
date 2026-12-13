@@ -168,9 +168,21 @@ export const saveHandoff = async () => {
             origin: location.origin,
             v: 1,
         });
-        window.api?.ipc?.send('sour-handoff-write', json);
         lastSaved = now;
         lastSize = json.length;
+        // more than the main process takes (two enormous pictures): not sent, and not built again until
+        // something changes
+        if (json.length > 200_000_000) return;
+        window.api?.ipc?.send('sour-handoff-write', json);
+        // (no answer at all means the answer can't reach the page, not that the save failed: the note
+        // still comes)
+        const sent = (sends += 1);
+        setTimeout(() => {
+            if (sent > answered && !saved) {
+                saved = true;
+                changed();
+            }
+        }, 30_000);
     } finally {
         busy = false;
     }
@@ -180,6 +192,8 @@ export const saveHandoff = async () => {
 // Shown once a copy has really been written, until the person presses Got it.
 const TOLD = 'sour-handoff-told';
 let saved = false;
+let sends = 0;
+let answered = 0;
 const watchers = new Set<() => void>();
 const changed = () => watchers.forEach((fn) => fn());
 const wasTold = () => {
@@ -213,6 +227,7 @@ export const useHandoffNote = () => {
 
 if (isElectron() && window.api?.ipc) {
     window.api.ipc.on('sour-handoff-saved', (_event: unknown, ok: unknown) => {
+        answered = sends;
         if (ok === true) {
             saved = true;
             changed();

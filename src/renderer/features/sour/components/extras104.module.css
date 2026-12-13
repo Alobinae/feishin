@@ -1,6 +1,8 @@
 .announce {
     position: fixed;
-    top: 12px;
+
+    /* below the window's own bar, and clickable where the window can be dragged */
+    top: 40px;
     left: 50%;
     z-index: 400;
     display: flex;
@@ -14,6 +16,7 @@
     border-radius: 12px;
     box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
     transform: translateX(-50%);
+    -webkit-app-region: no-drag;
 }
 
 .announce button {

@@ -20,6 +20,7 @@ import { openTestLog } from '/@/renderer/features/sour/updates/test-log';
 import { usePlayerSong, usePlayerStatus } from '/@/renderer/store';
 import { usePlayerStoreBase } from '/@/renderer/store/player.store';
 import { useTimestampStoreBase } from '/@/renderer/store/timestamp.store';
+import { APP_NAME } from '/@/shared/citrus';
 import { Button } from '/@/shared/components/button/button';
 import { Group } from '/@/shared/components/group/group';
 import { Stack } from '/@/shared/components/stack/stack';
@@ -118,7 +119,7 @@ export const Announcement = () => {
         return (
             <div className={styles.announce}>
                 <span>
-                    Sour Player 0.17 is coming soon, and it is a brand-new app. Your settings,
+                    {APP_NAME} 0.17 is coming soon, and it is a brand-new app. Your settings,
                     sign-ins, queue and background pictures are now saved on this computer, so they
                     move over with you. Nothing else to do: just take the update when it arrives.
                 </span>
