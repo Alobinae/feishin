@@ -1,4 +1,5 @@
 import isElectron from 'is-electron';
+import { useSyncExternalStore } from 'react';
 
 // 0.16.3: Sour Player 0.17 is a new desktop app (Tauri instead of Electron) that keeps its data in a new
 // place. This keeps a copy of everything the page stores - settings, sign-ins (the server tokens already
@@ -175,7 +176,52 @@ export const saveHandoff = async () => {
     }
 };
 
+// ---------- the one-time note: "your things are saved for 0.17" ----------
+// Shown once a copy has really been written, until the person presses Got it.
+const TOLD = 'sour-handoff-told';
+let saved = false;
+const watchers = new Set<() => void>();
+const changed = () => watchers.forEach((fn) => fn());
+const wasTold = () => {
+    try {
+        return localStorage.getItem(TOLD) === '1';
+    } catch {
+        return true;
+    }
+};
+const watch = (fn: () => void) => {
+    watchers.add(fn);
+    return () => {
+        watchers.delete(fn);
+    };
+};
+export const useHandoffNote = () => {
+    const show = useSyncExternalStore(watch, () => saved && !wasTold());
+    return {
+        dismiss: () => {
+            try {
+                localStorage.setItem(TOLD, '1');
+            } catch {
+                // nowhere to remember it: it goes for this run only
+                saved = false;
+            }
+            changed();
+        },
+        show,
+    };
+};
+
 if (isElectron() && window.api?.ipc) {
+    window.api.ipc.on('sour-handoff-saved', (_event: unknown, ok: unknown) => {
+        if (ok === true) {
+            saved = true;
+            changed();
+        } else {
+            // not written: the next round tries again, and soon
+            lastSaved = '';
+            lastSize = 0;
+        }
+    });
     // every 10 minutes; once an hour when the copy is big (a large background picture), as writing it takes
     // a moment each time
     const again = () => {

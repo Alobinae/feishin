@@ -34,10 +34,26 @@ const readOld = (): Handoff | null => {
     }
 };
 
-ipcMain.on('sour-handoff-write', (_event, json: unknown) => {
-    if (typeof json !== 'string' || json.length > 200_000_000) return;
+ipcMain.on('sour-handoff-write', (event, json: unknown) => {
+    // the page is told how a full save went (it shows "your things are saved" once, and tries again sooner
+    // after a save that didn't work); not while closing, when there is no page left to tell
+    let tell = false;
+    const answer = (ok: boolean) => {
+        if (!tell) return;
+        try {
+            if (!event.sender.isDestroyed()) event.sender.send('sour-handoff-saved', ok);
+        } catch {
+            // the window went away meanwhile
+        }
+    };
+    if (typeof json !== 'string') return;
+    if (json.length > 200_000_000) {
+        tell = true;
+        return answer(false);
+    }
     try {
         let data = JSON.parse(json) as Handoff;
+        tell = !data.partial;
         // a quick save while the app closes carries only the settings: keep the pictures and queue
         // from the last full save
         if (data.partial) {
@@ -58,7 +74,9 @@ ipcMain.on('sour-handoff-write', (_event, json: unknown) => {
             { mode: 0o600 },
         );
         renameSync(tmp, HANDOFF_FILE);
+        answer(true);
     } catch (error) {
         log.warn(`Could not save the handoff file: ${String(error)}`);
+        answer(false);
     }
 });
