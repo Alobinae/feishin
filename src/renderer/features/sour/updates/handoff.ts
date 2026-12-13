@@ -25,8 +25,10 @@ const blobToBase64 = (blob: Blob): Promise<string> =>
     new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
+            // ("data:<type>;base64,<text>"; an empty picture can come as a bare "data:")
             const url = String(reader.result);
-            resolve(url.slice(url.indexOf(',') + 1));
+            const comma = url.lastIndexOf(',');
+            resolve(comma < 0 ? '' : url.slice(comma + 1));
         };
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(blob);
@@ -152,6 +154,9 @@ export const saveHandoff = async () => {
         const local = readLocal();
         // nothing changed since the last one: nothing to write
         const now = `${marks.join('\u0001')}\u0002${JSON.stringify(local)}`;
+        // (the kept text of a picture that is gone is let go)
+        const here = new Set(marks);
+        for (const where of blobText.keys()) if (!here.has(where)) blobText.delete(where);
         marks = [];
         if (now === lastSaved) return;
         const json = JSON.stringify({
