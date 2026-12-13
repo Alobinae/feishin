@@ -45,7 +45,8 @@ ipcMain.on('sour-handoff-write', (_event, json: unknown) => {
             if (old) data = { ...old, at: data.at, localStorage: data.localStorage };
             delete data.partial;
         }
-        mkdirSync(path.dirname(HANDOFF_FILE), { recursive: true });
+        // (only this account on the computer may read it: the copy holds the sign-ins the app keeps)
+        mkdirSync(path.dirname(HANDOFF_FILE), { mode: 0o700, recursive: true });
         const tmp = `${HANDOFF_FILE}.tmp`;
         writeFileSync(
             tmp,
@@ -54,6 +55,7 @@ ipcMain.on('sour-handoff-write', (_event, json: unknown) => {
                 appVersion: app.getVersion(),
                 userData: app.getPath('userData'),
             }),
+            { mode: 0o600 },
         );
         renameSync(tmp, HANDOFF_FILE);
     } catch (error) {
