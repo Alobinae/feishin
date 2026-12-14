@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "0.17.2",
+          "buildVersion": "10",
+          "date": "2026-12-14",
+          "localizedDescription": "Favorites opens without freezing, scrolling is smoother, and the app uses much less battery.",
+          "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.2/Sour-Player-0.17.2.ipa",
+          "size": 30632061,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.17.1",
           "buildVersion": "9",
           "date": "2026-12-14",
@@ -86,11 +95,11 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.17.1",
+      "version": "0.17.2",
       "versionDate": "2026-12-14",
-      "versionDescription": "Fixes from the first week of 0.17 and a faster app: less to load at start, covers stay loaded when you scroll back, and less work in the background.",
-      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.1/Sour-Player-0.17.1.ipa",
-      "size": 30631724
+      "versionDescription": "Favorites opens without freezing, scrolling is smoother, and the app uses much less battery.",
+      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.2/Sour-Player-0.17.2.ipa",
+      "size": 30632061
     },
     {
       "name": "Sour Player TV",
