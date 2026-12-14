@@ -23,11 +23,20 @@
       },
       "versions": [
         {
+          "version": "0.17.1",
+          "buildVersion": "9",
+          "date": "2026-12-14",
+          "localizedDescription": "Fixes from the first week of 0.17 and a faster app: less to load at start, covers stay loaded when you scroll back, and less work in the background.",
+          "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.1/Sour-Player-0.17.1.ipa",
+          "size": 30631724,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.16.2",
           "buildVersion": "7",
           "date": "2026-12-07",
           "localizedDescription": "Connects to Hermes Music over Tailscale: Sour Player 0.3.0 for iPhone could only connect on the home Wi-Fi (\"Couldn't reach Hermes Music there\"), so update from it to this one.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.16.2/Sour-Player-0.16.2.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/ios-v0.16.2/Sour-Player-0.16.2.ipa",
           "size": 30211711,
           "minOSVersion": "15.0"
         },
@@ -36,7 +45,7 @@
           "buildVersion": "6",
           "date": "2026-11-09",
           "localizedDescription": "Volume slider in the player, Sour Player TV inside the app (Home > TV party), and with Hermes Music 3.13: new look, word-by-word lyrics, new video player.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.11.0/Sour-Player-0.11.0.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/ios-v0.11.0/Sour-Player-0.11.0.ipa",
           "size": 29105470,
           "minOSVersion": "15.0"
         },
@@ -45,7 +54,7 @@
           "buildVersion": "5",
           "date": "2026-11-07",
           "localizedDescription": "Connects away from home: iOS was blocking plain-http Tailscale addresses (the 100.x address and the Tailscale name) because of a setting in the app. Can't reach Hermes Music? It says so, keeps trying and opens by itself. You > Phone settings > Hermes Music address switches addresses. The music server address is filled in at sign-in.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.10.9/Sour-Player-0.10.9.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/ios-v0.10.9/Sour-Player-0.10.9.ipa",
           "size": 29077666,
           "minOSVersion": "15.0"
         },
@@ -54,7 +63,7 @@
           "buildVersion": "4",
           "date": "2026-11-07",
           "localizedDescription": "The phone app look (tabs, mini player, sheets, tap to play), the Sour Stage with the video behind the lyrics and Rainy day / Stormy night, Not the right song, and everything else from the computer version.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.10.6/Sour-Player-0.10.6.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/ios-v0.10.6/Sour-Player-0.10.6.ipa",
           "size": 29059459,
           "minOSVersion": "15.0"
         },
@@ -63,7 +72,7 @@
           "buildVersion": "3",
           "date": "2026-10-19",
           "localizedDescription": "No more network errors (the app runs from your Hermes Music; type its address the first time). A real iPhone look: tab bar, floating mini player, sheets, large titles. No zooming on text boxes, no keyboard shortcuts.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.3.0/Sour-Player-0.3.0.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/ios-v0.3.0/Sour-Player-0.3.0.ipa",
           "size": 28961114,
           "minOSVersion": "15.0"
         },
@@ -72,16 +81,16 @@
           "buildVersion": "2",
           "date": "2026-10-19",
           "localizedDescription": "Music keeps playing in the background and changes songs with the screen locked; lock screen, Control Center and AirPods buttons work.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.2.0/Sour-Player-0.2.0.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/ios-v0.2.0/Sour-Player-0.2.0.ipa",
           "size": 28954233,
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.16.2",
-      "versionDate": "2026-12-07",
-      "versionDescription": "Connects to Hermes Music over Tailscale: Sour Player 0.3.0 for iPhone could only connect on the home Wi-Fi (\"Couldn't reach Hermes Music there\"), so update from it to this one.",
-      "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/ios-v0.16.2/Sour-Player-0.16.2.ipa",
-      "size": 30211711
+      "version": "0.17.1",
+      "versionDate": "2026-12-14",
+      "versionDescription": "Fixes from the first week of 0.17 and a faster app: less to load at start, covers stay loaded when you scroll back, and less work in the background.",
+      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.1/Sour-Player-0.17.1.ipa",
+      "size": 30631724
     },
     {
       "name": "Sour Player TV",
@@ -104,7 +113,7 @@
           "buildVersion": "4",
           "date": "2026-10-20",
           "localizedDescription": "The TV picture keeps changing songs (it froze on the first one). Needs Hermes Music 3.8.5.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/tv-ios-v0.1.3/Sour-Player-TV-0.1.3.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/tv-ios-v0.1.3/Sour-Player-TV-0.1.3.ipa",
           "size": 1511121,
           "minOSVersion": "16.0"
         },
@@ -113,7 +122,7 @@
           "buildVersion": "3",
           "date": "2026-10-20",
           "localizedDescription": "Fixes \"Can't reach Hermes Music\" when its address is an IP (like 100.69.236.80:3340).",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/tv-ios-v0.1.2/Sour-Player-TV-0.1.2.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/tv-ios-v0.1.2/Sour-Player-TV-0.1.2.ipa",
           "size": 1510386,
           "minOSVersion": "16.0"
         },
@@ -122,7 +131,7 @@
           "buildVersion": "2",
           "date": "2026-10-20",
           "localizedDescription": "The TV picture shows the song, cover and lyrics. Needs Hermes Music 3.8.4.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/tv-ios-v0.1.1/Sour-Player-TV-0.1.1.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/tv-ios-v0.1.1/Sour-Player-TV-0.1.1.ipa",
           "size": 1510379,
           "minOSVersion": "16.0"
         },
@@ -131,7 +140,7 @@
           "buildVersion": "1",
           "date": "2026-10-20",
           "localizedDescription": "First version: the party on your phone, a clean picture of it on the mirrored TV. Needs Hermes Music 3.8.3.",
-          "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/tv-ios-v0.1.0/Sour-Player-TV-0.1.0.ipa",
+          "downloadURL": "https://github.com/Alobinae/feishin/releases/download/tv-ios-v0.1.0/Sour-Player-TV-0.1.0.ipa",
           "size": 1509943,
           "minOSVersion": "16.0"
         }
@@ -139,7 +148,7 @@
       "version": "0.1.3",
       "versionDate": "2026-10-20",
       "versionDescription": "The TV picture keeps changing songs (it froze on the first one). Needs Hermes Music 3.8.5.",
-      "downloadURL": "https://github.com/Urmomnumber1/feishin/releases/download/tv-ios-v0.1.3/Sour-Player-TV-0.1.3.ipa",
+      "downloadURL": "https://github.com/Alobinae/feishin/releases/download/tv-ios-v0.1.3/Sour-Player-TV-0.1.3.ipa",
       "size": 1511121
     }
   ],
