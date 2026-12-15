@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "0.17.4",
+          "buildVersion": "12",
+          "date": "2026-12-15",
+          "localizedDescription": "For admins: Sort versions in the Library list puts instrumentals and same-name songs under their main song with one click.",
+          "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.4/Sour-Player-0.17.4.ipa",
+          "size": 30637014,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.17.3",
           "buildVersion": "11",
           "date": "2026-12-15",
@@ -104,11 +113,11 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.17.3",
+      "version": "0.17.4",
       "versionDate": "2026-12-15",
-      "versionDescription": "Far fewer freezes: changing songs, hearting, opening the app, Home and scrolling no longer make it stop responding, even with a long queue or many downloads.",
-      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.3/Sour-Player-0.17.3.ipa",
-      "size": 30633721
+      "versionDescription": "For admins: Sort versions in the Library list puts instrumentals and same-name songs under their main song with one click.",
+      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.4/Sour-Player-0.17.4.ipa",
+      "size": 30637014
     },
     {
       "name": "Sour Player TV",
