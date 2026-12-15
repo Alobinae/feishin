@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "0.17.3",
+          "buildVersion": "11",
+          "date": "2026-12-15",
+          "localizedDescription": "Far fewer freezes: changing songs, hearting, opening the app, Home and scrolling no longer make it stop responding, even with a long queue or many downloads.",
+          "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.3/Sour-Player-0.17.3.ipa",
+          "size": 30633721,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.17.2",
           "buildVersion": "10",
           "date": "2026-12-14",
@@ -95,11 +104,11 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.17.2",
-      "versionDate": "2026-12-14",
-      "versionDescription": "Favorites opens without freezing, scrolling is smoother, and the app uses much less battery.",
-      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.2/Sour-Player-0.17.2.ipa",
-      "size": 30632061
+      "version": "0.17.3",
+      "versionDate": "2026-12-15",
+      "versionDescription": "Far fewer freezes: changing songs, hearting, opening the app, Home and scrolling no longer make it stop responding, even with a long queue or many downloads.",
+      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.3/Sour-Player-0.17.3.ipa",
+      "size": 30633721
     },
     {
       "name": "Sour Player TV",
