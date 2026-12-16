@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "0.17.5",
+          "buildVersion": "13",
+          "date": "2026-12-15",
+          "localizedDescription": "Sour Player 0.17.5. The player inside the app comes from your Hermes Music, so it is always the newest.",
+          "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.5/Sour-Player-0.17.5.ipa",
+          "size": 30637387,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.17.4",
           "buildVersion": "12",
           "date": "2026-12-15",
@@ -113,11 +122,11 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.17.4",
+      "version": "0.17.5",
       "versionDate": "2026-12-15",
-      "versionDescription": "For admins: Sort versions in the Library list puts instrumentals and same-name songs under their main song with one click.",
-      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.4/Sour-Player-0.17.4.ipa",
-      "size": 30637014
+      "versionDescription": "Sour Player 0.17.5. The player inside the app comes from your Hermes Music, so it is always the newest.",
+      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.5/Sour-Player-0.17.5.ipa",
+      "size": 30637387
     },
     {
       "name": "Sour Player TV",
