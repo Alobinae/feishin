@@ -23,6 +23,15 @@
       },
       "versions": [
         {
+          "version": "0.17.6",
+          "buildVersion": "14",
+          "date": "2026-12-23",
+          "localizedDescription": "Create playlists from the Library tab.",
+          "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.6/Sour-Player-0.17.6.ipa",
+          "size": 30640077,
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.17.5",
           "buildVersion": "13",
           "date": "2026-12-15",
@@ -122,11 +131,11 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "0.17.5",
-      "versionDate": "2026-12-15",
-      "versionDescription": "Sour Player 0.17.5. The player inside the app comes from your Hermes Music, so it is always the newest.",
-      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.5/Sour-Player-0.17.5.ipa",
-      "size": 30637387
+      "version": "0.17.6",
+      "versionDate": "2026-12-23",
+      "versionDescription": "Create playlists from the Library tab.",
+      "downloadURL": "https://github.com/Alobinae/sour-apps/releases/download/ios-v0.17.6/Sour-Player-0.17.6.ipa",
+      "size": 30640077
     },
     {
       "name": "Sour Player TV",
